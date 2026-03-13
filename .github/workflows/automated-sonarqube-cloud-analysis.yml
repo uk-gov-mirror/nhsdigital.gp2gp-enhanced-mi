@@ -26,6 +26,7 @@ jobs:
         with:
           java-version: 17
           distribution: "zulu" # Alternative distribution options are available
+          cache: 'gradle'
 
       - name: Cache SonarQube packages
         uses: actions/cache@v5
@@ -34,18 +35,15 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v5
-        with:
-          path: ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
-          restore-keys: ${{ runner.os }}-gradle
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-      - name: Build and analyze
+      - name: Build, Test, and Analyze
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           AWS_ACCESS_KEY_ID: dummy
           AWS_SECRET_ACCESS_KEY: dummy
-          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-2' }}
           MI_EVENTS_SQS_QUEUE_FOR_EVENT_ENRICHMENT_URL: http://localhost:4566/000000000000/fake-queue
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./gradlew build sonar --info
+        run: ./gradlew build jacocoTestReport sonar --info
