@@ -53,6 +53,7 @@ jobs:
         run: gradle assemble
 
       - name: Configure AWS Credentials
+        id: creds
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ASSUME_ROLE }}
@@ -64,18 +65,9 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Get ECR repository URI from SSM
-        id: ecr-repo
-        run: |
-          uri=$(aws ssm get-parameter \
-          --name "${{ secrets.AWS_ECR_REPOSITORY }}" \
-          --query "Parameter.Value" --output text)
-          echo "::add-mask::$uri"
-          echo "uri=$uri" >> $GITHUB_OUTPUT
-
       - name: Build & push Docker image
         env:
-          ECR_URI: ${{ steps.ecr-repo.outputs.uri }}
+          ECR_URI: ${{ steps.creds.outputs.aws-account-id }}.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com/registrations/dev/gp-registrations-mi/mi-api
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker build -t $ECR_URI:$IMAGE_TAG -t $ECR_URI:latest --build-arg BUILD_TAG=$IMAGE_TAG .
