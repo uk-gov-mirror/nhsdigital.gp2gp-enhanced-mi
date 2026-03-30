@@ -1,13 +1,12 @@
 package com.prmgpregistrationsmi.controller;
 
-import com.fasterxml.jackson.core.JsonLocation;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.prmgpregistrationsmi.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -21,9 +20,13 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void jsonMappingExceptionHandlerShouldReturnApiError() {
-        JsonMappingException jsonMappingException = new JsonMappingException("Json mapping exception message for test");
-        ResponseEntity<ApiError> responseEntity = globalExceptionHandler.jsonMappingExceptionHandler(jsonMappingException);
+    void databindExceptionHandlerShouldReturnApiError() {
+        // MismatchedInputException is a subclass of DatabindException, so we can use it to test the databindExceptionHandler
+        MismatchedInputException mismatchedInputException =
+                MismatchedInputException.from(null, String.class, "Json mapping exception message for test");
+
+        ResponseEntity<ApiError> responseEntity =
+                globalExceptionHandler.databindExceptionHandler(mismatchedInputException);
         ApiError actualApiError = responseEntity.getBody();
 
         ApiError expectedApiError = new ApiError(
@@ -35,9 +38,9 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void jsonParseExceptionHandlerShouldReturnApiError() {
-        JsonParseException jsonParsingException = new JsonParseException("Json Parse exception message for test", JsonLocation.NA);
-        ResponseEntity<ApiError> responseEntity = globalExceptionHandler.jsonParseExceptionHandler(jsonParsingException);
+    void streamReadExceptionHandlerShouldReturnApiError() {
+        StreamReadException ex = new StreamReadException(null, "Json Parse exception message for test");
+        ResponseEntity<ApiError> responseEntity = globalExceptionHandler.streamReadExceptionHandler(ex);
         ApiError actualApiError = responseEntity.getBody();
 
         ApiError expectedApiError = new ApiError(

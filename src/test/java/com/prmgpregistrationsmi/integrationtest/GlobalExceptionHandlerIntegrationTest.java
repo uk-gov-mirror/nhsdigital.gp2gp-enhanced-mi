@@ -1,85 +1,98 @@
 package com.prmgpregistrationsmi.integrationtest;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.prmgpregistrationsmi.controller.ApiError;
 import com.prmgpregistrationsmi.model.Event.stage.Registrations.RegistrationsEvent;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static com.prmgpregistrationsmi.utils.JsonHelper.asJsonString;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class GlobalExceptionHandlerIntegrationTest {
-    @Autowired
-    private MockMvc mockMvc;
+    @LocalServerPort
+    private int port;
+
+    private WebTestClient restClient;
+
+    @BeforeEach
+    void setUp() {
+        this.restClient = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port)
+                .build();
+    }
 
     @Test
-    void shouldReturn400RequestBodyIsEmpty() throws Exception {
+    void shouldReturn400RequestBodyIsEmpty() {
         RegistrationsEvent emptyRequestBody = new RegistrationsEvent();
 
         ApiError expectedResponse = new ApiError(
                 HttpStatus.BAD_REQUEST,
-                "Failed to validate fields", List.of(
-                "reportingPracticeOdsCode: must not be empty",
-                "requestingPracticeOdsCode: must not be empty",
-                "payload: must not be null",
-                "reportingSystemSupplier: must not be empty",
-                "conversationId: must not be empty",
-                "registrationEventDateTime: must not be null"));
+                "Failed to validate fields",
+                List.of(
+                        "reportingPracticeOdsCode: must not be empty",
+                        "requestingPracticeOdsCode: must not be empty",
+                        "payload: must not be null",
+                        "reportingSystemSupplier: must not be empty",
+                        "conversationId: must not be empty",
+                        "registrationEventDateTime: must not be null"
+                )
+        );
 
-        mockMvc.perform(post("/registrations").content(asJsonString(emptyRequestBody))
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(result -> assertTrue(result.getResolvedException() instanceof MethodArgumentNotValidException))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(content().json(asJsonString(expectedResponse)));
+        restClient.post()
+                .uri("/registrations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(emptyRequestBody)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
+                .expectBody()
+                .json(asJsonString(expectedResponse));
     }
 
     @Test
-    void shouldReturnA400IfJsonIsUnableParse() throws Exception {
-        var requestBody = "{";
+    void shouldReturnA400IfJsonIsUnableParse() {
+        String requestBody = "{";
 
         ApiError expectedResponse = new ApiError(
                 HttpStatus.BAD_REQUEST,
                 "Invalid JSON",
-                new ArrayList<>(Collections.singleton("Unable to parse JSON")));
+                "Unable to parse JSON"
+        );
 
-        mockMvc.perform(post("/registrations").content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(result -> assertTrue(result.getResolvedException().getCause() instanceof JsonParseException))
-                .andExpect(content().json(asJsonString(expectedResponse)));
+        restClient.post()
+                .uri("/registrations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(requestBody)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .json(asJsonString(expectedResponse));
     }
 
     @Test
-    void shouldReturnA400IfJsonIsUnableMapRequestIntoObject() throws Exception {
-        var requestBody = "{\"registrationEventDateTime\": \"}";
+    void shouldReturnA400IfJsonIsUnableMapRequestIntoObject() {
+        String requestBody = "{\"registrationEventDateTime\": \"}";
 
         ApiError expectedResponse = new ApiError(
                 HttpStatus.BAD_REQUEST,
                 "Invalid JSON",
-                new ArrayList<>(Collections.singleton("registrationEventDateTime: Unexpected end-of-input in VALUE_STRING")));
+                "Unable to parse JSON"
+        );
 
-        mockMvc.perform(post("/registrations").content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(result -> assertTrue(result.getResolvedException().getCause() instanceof JsonMappingException))
-                .andExpect(content().json(asJsonString(expectedResponse)));
+        restClient.post()
+                .uri("/registrations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(requestBody)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .json(asJsonString(expectedResponse));
     }
 }

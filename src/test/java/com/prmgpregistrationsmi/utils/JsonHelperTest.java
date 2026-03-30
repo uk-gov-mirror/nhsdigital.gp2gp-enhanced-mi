@@ -1,10 +1,11 @@
 package com.prmgpregistrationsmi.utils;
 
 import com.prmgpregistrationsmi.testhelpers.BaseEventBuilder;
-import org.json.simple.JSONObject;
 import org.junit.jupiter.api.Test;
 
-import java.awt.*;
+import java.awt.Rectangle;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class JsonHelperTest {
     @Test
     void shouldReturnStringFromJSONObject() throws Exception {
-        JSONObject object = new JSONObject();
+        Map<String, Object> object = new LinkedHashMap<>();
         object.put("bool", true);
         object.put("else", 2);
         object.put("something", "value");

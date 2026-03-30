@@ -1,16 +1,14 @@
 plugins {
 	id "org.sonarqube" version "7.2.3.7755"
-	id 'org.springframework.boot' version '3.0.10'
-	id 'io.spring.dependency-management' version '1.1.0'
+	id 'org.springframework.boot' version '4.0.5'
+	id 'io.spring.dependency-management' version '1.1.7'
 	id 'java'
 	id 'jacoco'
-	id 'org.owasp.dependencycheck' version '7.4.4'
-	id 'com.github.spotbugs' version '5.0.13'
+	id 'org.owasp.dependencycheck' version '12.2.0'
 }
 
 group = 'com.gp2gp-enhanced-mi'
 version = '0.0.1-SNAPSHOT'
-sourceCompatibility = '17'
 
 configurations {
 	compileOnly {
@@ -25,10 +23,10 @@ repositories {
 	mavenCentral()
 }
 
-//Without this task two jars are built, the additional "-plain.jar" is not needed
-// for more details refer to: https://docs.spring.io/spring-boot/docs/current/gradle-plugin/reference/htmlsingle/#packaging-executable.and-plain-archives
-jar {
-	enabled = false
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
 dependencies {
@@ -37,18 +35,15 @@ dependencies {
 
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
-	implementation 'org.springframework.boot:spring-boot-starter-web:3.2.0'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springdoc:springdoc-openapi-ui:1.7.0'
-    implementation 'software.amazon.awssdk:sqs:2.21.29'
-	implementation 'org.springframework.boot:spring-boot-starter-log4j2'
-	implementation 'com.github.spotbugs:spotbugs-annotations:4.7.3'
-	implementation 'com.googlecode.json-simple:json-simple:1.1.1'
-	implementation 'org.springframework.boot:spring-boot-starter-reactor-netty:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+    implementation 'org.springframework.boot:spring-boot-starter-reactor-netty'
+    implementation 'software.amazon.awssdk:sqs:2.42.23'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'io.projectreactor:reactor-test'
+    testImplementation 'io.projectreactor:reactor-test'
 }
 
 tasks.withType(Test) {
@@ -91,24 +86,4 @@ jacocoTestCoverageVerification {
 dependencyCheck {
 	failBuildOnCVSS = 7
 	suppressionFile = './dependency-checks-suppression.xml'
-}
-
-spotbugsMain {
-	reports {
-		html {
-			enabled = true
-			destination = file("$buildDir/reports/spotbugs/main/spotbugs.html")
-			stylesheet = 'fancy-hist.xsl'
-		}
-	}
-}
-
-spotbugsTest {
-	reports {
-		html {
-			enabled = true
-			destination = file("$buildDir/reports/spotbugs/test/spotbugs.html")
-			stylesheet = 'fancy-hist.xsl'
-		}
-	}
 }

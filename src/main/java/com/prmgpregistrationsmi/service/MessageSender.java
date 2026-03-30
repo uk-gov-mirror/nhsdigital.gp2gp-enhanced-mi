@@ -1,7 +1,6 @@
 package com.prmgpregistrationsmi.service;
 
 import com.prmgpregistrationsmi.utils.JsonHelper;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.services.sqs.SqsClient;
@@ -11,13 +10,14 @@ import software.amazon.awssdk.services.sqs.model.SendMessageResponse;
 import static com.prmgpregistrationsmi.logging.StructuredLogger.logger;
 
 @Component
-@SuppressFBWarnings(value = "EI_EXPOSE_REP2")
 public class MessageSender {
     SqsClient sqsClient;
     String sqsQueueUrl;
 
-    public MessageSender(SqsClient sqsClient,
-                         @Value("${mi_events_sqs_queue_for_event_enrichment_url}") String sqsQueueUrl) {
+    public MessageSender(
+            SqsClient sqsClient,
+            @Value("${mi_events_sqs_queue_for_event_enrichment_url}") String sqsQueueUrl
+    ) {
         this.sqsClient = sqsClient;
         this.sqsQueueUrl = sqsQueueUrl;
     }

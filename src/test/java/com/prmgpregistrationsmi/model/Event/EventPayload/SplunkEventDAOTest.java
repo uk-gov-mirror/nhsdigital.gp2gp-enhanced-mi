@@ -6,7 +6,7 @@ import com.prmgpregistrationsmi.model.Event.SplunkEventDAO;
 import com.prmgpregistrationsmi.testhelpers.BaseEventBuilder;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class SplunkEventDAOTest {
     @Test

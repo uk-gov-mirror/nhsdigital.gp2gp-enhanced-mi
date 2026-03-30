@@ -18,6 +18,6 @@ public class SplunkEventDAO {
 
     @Override
     public String toString() {
-        return  JsonHelper.asJsonString(this);
+        return JsonHelper.asJsonString(this);
     }
 }

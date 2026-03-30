@@ -1,8 +1,5 @@
 package com.prmgpregistrationsmi.exception;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.prmgpregistrationsmi.controller.ApiError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +7,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,22 +28,22 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(apiError, apiError.getStatus());
     }
 
-    @ExceptionHandler(JsonParseException.class)
-    public ResponseEntity<ApiError> jsonParseExceptionHandler(JsonParseException ex) {
+    @ExceptionHandler(StreamReadException.class)
+    public ResponseEntity<ApiError> streamReadExceptionHandler(StreamReadException ex) {
         String message = "Invalid JSON";
         ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, message, "Unable to parse JSON");
 
-        logger.warn("JsonParseException - " + message, ex);
+        logger.warn("StreamReadException - " + message, ex);
 
         return new ResponseEntity<>(apiError, apiError.getStatus());
     }
 
-    @ExceptionHandler(JsonMappingException.class)
-    public ResponseEntity<ApiError> jsonMappingExceptionHandler(JsonMappingException ex) {
+    @ExceptionHandler(DatabindException.class)
+    public ResponseEntity<ApiError> databindExceptionHandler(DatabindException ex) {
         String message = "Invalid JSON";
         ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, message, getErrorMessageDetailsWithField(ex));
 
-        logger.warn("JsonMappingException - " + message, ex);
+        logger.warn("DatabindException - " + message, ex);
 
         return new ResponseEntity<>(apiError, apiError.getStatus());
     }
@@ -69,9 +69,9 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(apiError, apiError.getStatus());
     }
 
-    private String getErrorMessageDetailsWithField(JsonMappingException exception) {
-        return exception.getPath().size() > 0 ?
-                exception.getPath().get(0).getFieldName() + ": " + exception.getOriginalMessage() :
+    private String getErrorMessageDetailsWithField(DatabindException exception) {
+        return !exception.getPath().isEmpty() ?
+                exception.getPath().getFirst().getPropertyName() + ": " + exception.getOriginalMessage() :
                 exception.getOriginalMessage();
     }
 }

@@ -12,9 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -23,20 +23,21 @@ import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class RegistrationsEventIntegrationTest {
     @LocalServerPort
     private int port;
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    private WebTestClient restClient;
 
-    @MockBean
+    @MockitoBean
     MessageSender messageSender;
 
-    @MockBean
+    @MockitoBean
     Clock clock;
 
     @Autowired
@@ -44,6 +45,10 @@ class RegistrationsEventIntegrationTest {
 
     @BeforeEach
     public void setup() {
+        this.restClient = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port)
+                .build();
+
         Clock mockClock = Clock.fixed(LocalDateTime.of(1990, 03, 3, 0, 0, 0).toInstant(ZoneOffset.of("Z")), ZoneId.systemDefault());
         doReturn(mockClock.instant()).when(clock).instant();
         doReturn(mockClock.getZone()).when(clock).getZone();
@@ -64,8 +69,14 @@ class RegistrationsEventIntegrationTest {
                 .eventType(EventType.REGISTRATIONS)
                 .build();
 
-        EventResponse actualResponseEvent = restTemplate.postForObject("http://localhost:" + port +
-                "/registrations", registrationsEventRequest, EventResponse.class);
+        EventResponse actualResponseEvent = restClient.post()
+                .uri("http://localhost:" + port + "/registrations")
+                .bodyValue(registrationsEventRequest)
+                .exchange()
+                .expectStatus().is2xxSuccessful()
+                .expectBody(EventResponse.class)
+                .returnResult()
+                .getResponseBody();
 
         assertEquals(expectedEventDAO.getEventId(), actualResponseEvent.getEventId());
 

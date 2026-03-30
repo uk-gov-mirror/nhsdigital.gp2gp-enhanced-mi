@@ -1,7 +1,6 @@
 package com.prmgpregistrationsmi.service;
 
 import com.prmgpregistrationsmi.utils.JsonHelper;
-import org.json.simple.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
 import software.amazon.awssdk.services.sqs.model.SendMessageResponse;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -26,8 +28,8 @@ public class MessageSenderTest {
         messageSender = new MessageSender(sqsClient, sqsUrl);
     }
 
-    private JSONObject generateTestObject() {
-        JSONObject message = new JSONObject();
+    private Map<String, Object> generateTestObject() {
+        Map<String, Object> message = new LinkedHashMap<>();
         message.put("bool", true);
         message.put("else",2);
         message.put("something", "value");
@@ -36,7 +38,7 @@ public class MessageSenderTest {
 
     @Test
     void shouldPublishMessageToSqs() {
-        JSONObject message = generateTestObject();
+        Map<String, Object> message = generateTestObject();
         String eventId = "some-id";
 
         SendMessageRequest expectedRequest = SendMessageRequest.builder()

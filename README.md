@@ -6,12 +6,12 @@ GP Registrations MI is a service used to collect Management Information describi
 
 ### Prerequisites
 
-- Download Java 17 OpenJDK
+- Download Java 25 OpenJDK
 
 ```shell
-brew install openjdk@17
-sudo ln -sfn /usr/local/opt/openjdk@17/libexec/openjdk.jdk \
-     /Library/Java/JavaVirtualMachines/openjdk-17.jdk
+brew install openjdk@25
+sudo ln -sfn /usr/local/opt/openjdk@25/libexec/openjdk.jdk \
+     /Library/Java/JavaVirtualMachines/openjdk-25.jdk
 ```
 
 List your java versions
